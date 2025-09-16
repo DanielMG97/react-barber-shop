@@ -9,48 +9,74 @@ export const BarberosList = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchBarberos = async () => {
       try {
         const data = await getBarberos();
         setBarberos(data);
       } catch (err) {
-        console.error(err);
+        console.error("Error fetching barberos:", err);
         setError("No se pudieron cargar los barberos.");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchData();
+    fetchBarberos();
   }, []);
 
-  if (loading) return <div>Cargando barberos...</div>;
-  if (error) return <div className="text-danger">{error}</div>;
+  if (loading) {
+    return (
+      <div className="container-fluid min-vh-100 d-flex flex-column bg-light">
+        <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Cargando barberos...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container-fluid min-vh-100 d-flex flex-column bg-light">
+        <div className="alert alert-danger text-center" role="alert">
+          {error}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="container-fluid min-vh-100 d-flex flex-column bg-light">  
-      <div className="row bg-secondary text-white py-3 mb-3">
-        <div className="col text-center">
-          <h4>Listado de Barberos</h4>
-        </div>
-      </div>  
-
-      <div className="table-responsive">
-        <table className="table table-bordered table-striped text-center m-0">
+    <div className="container-fluid min-vh-100 d-flex justify-content-center align-items-start bg-light">
+      
+      <div className="table-responsive" style={{ maxWidth: "80%" }}>
+        <table
+          className="table table-bordered table-striped text-center m-0"
+          role="table"
+          aria-label="Lista de barberos"
+        >
           <thead className="table-dark">
             <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Apellido</th>
-              <th>DNI</th>
-              <th>Teléfono</th>
-              <th>Email</th>
+              <th scope="col">ID</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Apellido</th>
+              <th scope="col">DNI</th>
+              <th scope="col">Teléfono</th>
+              <th scope="col">Email</th>
             </tr>
           </thead>
           <tbody>
-            {barberos.map(barbero => (
-              <BarberoView key={barbero.id} {...barbero} />
-            ))}
+            {barberos.length > 0 ? (
+              barberos.map((barbero) => (
+                <BarberoView key={barbero.id} {...barbero} />
+              ))
+            ) : (
+              <tr>
+                <td colSpan="6" className="text-muted">
+                  No hay barberos disponibles
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
